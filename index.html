@@ -1,4 +1,3 @@
-
 <!doctype html>
 <html lang="en">
 <head>
@@ -41,15 +40,11 @@ button{border:0;border-radius:7px;padding:11px 14px;font-weight:bold;cursor:poin
 .red{background:#fff0f0;color:#a51e2b}
 .actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:14px}
 .tablewrap{overflow-x:auto}
-.editTable{border-collapse:collapse;width:100%;min-width:650px}
+.editTable{border-collapse:collapse;width:100%;min-width:570px}
 .editTable th{background:var(--ice);color:var(--navy);padding:8px;border:1px solid var(--line);font-size:12px;text-align:left}
 .editTable td{border:1px solid var(--line);padding:4px}
-.editTable input{border:0;padding:8px;min-width:65px}
-.editTable .desc{min-width:170px}
+.editTable input{border:0;padding:8px}
 .lineTotal{text-align:right;font-size:12px;white-space:nowrap;padding:8px}
-.removeItem{padding:7px 10px;background:#fff0f0;color:#a51e2b;font-size:12px}
-.addItemArea{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-top:10px}
-.addItemArea .hint{margin:0}
 .sums{max-width:400px;margin:12px 0 0 auto}
 .sumrow{display:flex;justify-content:space-between;padding:5px 7px;border-bottom:1px solid #e2edf5;font-size:13px}
 .preview{background:#eaf0f5;padding:12px;border-radius:8px;overflow:auto}
@@ -102,32 +97,62 @@ button{border:0;border-radius:7px;padding:11px 14px;font-weight:bold;cursor:poin
   .footer b{font-size:22px}
 }
 
-/* A4 PRINT */
+/* A4 PRINT - AUTOMATIC ONE PAGE FIT */
 @page{size:A4;margin:7mm}
 
 @media print{
   html,body{
-    margin:0!important;padding:0!important;
-    width:100%!important;background:#fff!important;
+    margin:0!important;
+    padding:0!important;
+    width:100%!important;
+    background:#fff!important;
   }
-  header,#editor,.noPrint,#history{display:none!important}
-  .wrap{margin:0!important;padding:0!important;width:100%!important;max-width:none!important}
-  #previewPanel{border:0!important;padding:0!important;margin:0!important;box-shadow:none!important}
+
+  header,#editor,.noPrint,#history{
+    display:none!important;
+  }
+
+  .wrap{
+    margin:0!important;
+    padding:0!important;
+    width:100%!important;
+    max-width:none!important;
+  }
+
+  #previewPanel{
+    border:0!important;
+    padding:0!important;
+    margin:0!important;
+    box-shadow:none!important;
+  }
+
   .preview{
-    position:relative!important;width:100%!important;
-    height:283mm!important;padding:0!important;margin:0!important;
-    overflow:hidden!important;background:#fff!important;
+    position:relative!important;
+    width:100%!important;
+    height:283mm!important;
+    padding:0!important;
+    margin:0!important;
+    overflow:hidden!important;
+    background:#fff!important;
   }
+
   .paper{
-    position:absolute!important;top:0!important;left:0!important;
+    position:absolute!important;
+    top:0!important;
+    left:0!important;
     width:calc(100% / var(--print-scale,1))!important;
     height:calc(283mm / var(--print-scale,1))!important;
-    min-height:0!important;max-width:none!important;
-    margin:0!important;padding:0!important;box-shadow:none!important;
-    display:flex!important;flex-direction:column!important;
+    min-height:0!important;
+    max-width:none!important;
+    margin:0!important;
+    padding:0!important;
+    box-shadow:none!important;
+    display:flex!important;
+    flex-direction:column!important;
     transform:scale(var(--print-scale,1))!important;
     transform-origin:top left!important;
   }
+
   .phead{padding-bottom:6px}
   .company{font-size:11px}
   .company strong{font-size:15px}
@@ -153,6 +178,7 @@ button{border:0;border-radius:7px;padding:11px 14px;font-weight:bold;cursor:poin
   .sig:before{height:15mm;margin-bottom:5px}
   .footer{font-size:10px;padding:6px;margin-top:auto}
   .footer b{font-size:23px}
+
   .infocard h3,.pTable th,.pSums .balance,.pSums .grand,.footer{
     -webkit-print-color-adjust:exact;
     print-color-adjust:exact;
@@ -210,26 +236,14 @@ button{border:0;border-radius:7px;padding:11px 14px;font-weight:bold;cursor:poin
   <div><label>AC Brand / Model</label><input id="model" placeholder="AC brand / model"></div>
 </div>
 
-<h3>Service Details</h3>
+<h3>Service Details · 7 Lines</h3>
 <div class="tablewrap">
 <table class="editTable">
 <thead>
-<tr>
-  <th>No.</th>
-  <th>Description</th>
-  <th>Qty</th>
-  <th>Rate (LKR)</th>
-  <th>Total (LKR)</th>
-  <th>Action</th>
-</tr>
+<tr><th>No.</th><th>Description</th><th>Qty</th><th>Rate (LKR)</th><th>Total (LKR)</th></tr>
 </thead>
 <tbody id="editRows"></tbody>
 </table>
-</div>
-
-<div class="addItemArea">
-  <button class="blue" id="addItem" type="button">+ Add Item</button>
-  <span class="hint" id="rowCount">7 Items</span>
 </div>
 
 <h3>Payment Summary</h3>
@@ -367,7 +381,6 @@ button{border:0;border-radius:7px;padding:11px 14px;font-weight:bold;cursor:poin
 const $=id=>document.getElementById(id);
 const HKEY="tv_invoice_history_final";
 const SKEY="tv_invoice_seq_";
-const MIN_ROWS=7;
 
 function today(){
   let d=new Date();
@@ -429,114 +442,21 @@ function bump(){
   }
 }
 
-/* DYNAMIC INVOICE ROWS */
-
 const editRows=$("editRows");
 
-function renumberRows(){
-  [...editRows.rows].forEach((r,i)=>{
-    r.querySelector(".rowNumber").textContent=i+1;
-    r.querySelector(".desc").setAttribute("aria-label","Description "+(i+1));
-    r.querySelector(".qty").setAttribute("aria-label","Quantity "+(i+1));
-    r.querySelector(".rate").setAttribute("aria-label","Rate "+(i+1));
-  });
-
-  $("rowCount").textContent=editRows.rows.length+" Items";
-}
-
-function addItemRow(data={}){
+for(let i=1;i<=7;i++){
   let tr=document.createElement("tr");
 
-  let number=document.createElement("td");
-  number.className="center rowNumber";
+  tr.innerHTML=
+    '<td class="center">'+i+'</td>'+
+    '<td><input class="desc" aria-label="Description '+i+'" placeholder="Service description"></td>'+
+    '<td><input class="qty" type="number" min="0" step="1" aria-label="Quantity '+i+'"></td>'+
+    '<td><input class="rate" type="number" min="0" step=".01" aria-label="Rate '+i+'"></td>'+
+    '<td class="lineTotal" id="line'+i+'"></td>';
 
-  let descCell=document.createElement("td");
-  let desc=document.createElement("input");
-  desc.className="desc";
-  desc.placeholder="Service description";
-  desc.value=data.d||"";
-  descCell.append(desc);
-
-  let qtyCell=document.createElement("td");
-  let qty=document.createElement("input");
-  qty.className="qty";
-  qty.type="number";
-  qty.min="0";
-  qty.step="1";
-  qty.value=data.q??"";
-  qtyCell.append(qty);
-
-  let rateCell=document.createElement("td");
-  let rate=document.createElement("input");
-  rate.className="rate";
-  rate.type="number";
-  rate.min="0";
-  rate.step=".01";
-  rate.value=data.rate??"";
-  rateCell.append(rate);
-
-  let totalCell=document.createElement("td");
-  totalCell.className="lineTotal";
-
-  let actionCell=document.createElement("td");
-  actionCell.className="center";
-
-  let remove=document.createElement("button");
-  remove.type="button";
-  remove.className="removeItem";
-  remove.textContent="Remove";
-
-  remove.addEventListener("click",()=>{
-    if(editRows.rows.length<=1){
-      alert("At least one item row must remain.");
-      return;
-    }
-
-    tr.remove();
-    renumberRows();
-    update();
-  });
-
-  actionCell.append(remove);
-  tr.append(number,descCell,qtyCell,rateCell,totalCell,actionCell);
-
-  [desc,qty,rate].forEach(input=>{
-    input.addEventListener("input",update);
-  });
-
+  tr.querySelectorAll("input").forEach(x=>x.addEventListener("input",update));
   editRows.appendChild(tr);
-  renumberRows();
-
-  return tr;
 }
-
-function setRows(rows){
-  editRows.innerHTML="";
-
-  let list=Array.isArray(rows)?rows:[];
-  let count=Math.max(MIN_ROWS,list.length);
-
-  for(let i=0;i<count;i++){
-    addItemRow(list[i]||{});
-  }
-
-  update();
-}
-
-for(let i=0;i<MIN_ROWS;i++){
-  addItemRow();
-}
-
-$("addItem").addEventListener("click",()=>{
-  addItemRow();
-  update();
-
-  let last=editRows.lastElementChild;
-  if(last){
-    last.querySelector(".desc").focus();
-    last.scrollIntoView({behavior:"smooth",block:"nearest"});
-  }
-});
 
 function calc(){
   let rows=[...editRows.rows].map(r=>{
@@ -568,10 +488,8 @@ function put(id,v){
 function update(){
   let c=calc();
 
-  [...editRows.rows].forEach((row,i)=>{
-    let item=c.rows[i];
-    row.querySelector(".lineTotal").textContent=
-      item.has?fmt(item.amount):"";
+  c.rows.forEach((r,i)=>{
+    $("line"+(i+1)).textContent=r.has?fmt(r.amount):"";
   });
 
   $("eSubtotal").textContent=c.hasSub?fmt(c.sub):"—";
@@ -589,11 +507,12 @@ function update(){
   put("pPayment",$("payment").value);
 
   $("pNotes").textContent=$("notes").value;
+
   $("pRows").innerHTML="";
 
   let displayNo=0;
 
-  c.rows.forEach(r=>{
+  c.rows.forEach((r)=>{
     if(!r.has)return;
 
     displayNo++;
@@ -736,7 +655,14 @@ function load(d){
     $(k).value=d[k]??"";
   });
 
-  setRows(d.rows||[]);
+  [...editRows.rows].forEach((r,i)=>{
+    let x=(d.rows||[])[i]||{};
+
+    r.querySelector(".desc").value=x.d||"";
+    r.querySelector(".qty").value=x.q||"";
+    r.querySelector(".rate").value=x.rate||"";
+  });
+
   update();
   window.scrollTo({top:0,behavior:"smooth"});
 }
@@ -762,6 +688,7 @@ function applyLogo(data){
 
   $("logoPreview").src=data;
   $("logoPreview").style.display="block";
+
   $("pLogo").innerHTML="";
 
   let im=document.createElement("img");
@@ -817,12 +744,15 @@ $("logoInput").addEventListener("change",e=>{
   rd.readAsDataURL(f);
 });
 
-/* Automatically scale invoice to fit A4 print page */
+/* Automatically calculate print scale to fit one A4 page */
 function fitA4Page(){
   update();
 
   const paper=$("paper");
+
   paper.style.setProperty("--print-scale","1");
+
+  // Force browser to calculate the full invoice content.
   paper.offsetHeight;
 
   const availableHeight=(283/25.4)*96;
@@ -834,7 +764,8 @@ function fitA4Page(){
     scale=(availableHeight/naturalHeight)*0.97;
   }
 
-  scale=Math.max(0.25,Math.min(1,scale));
+  scale=Math.max(0.45,Math.min(1,scale));
+
   paper.style.setProperty("--print-scale",String(scale));
 }
 
@@ -847,7 +778,7 @@ window.addEventListener("afterprint",resetPrintScale);
 
 $("save").onclick=save;
 
-/* Android APK native PrintBridge / Browser printing */
+/* Android APK uses its native PrintBridge. Browser version uses window.print(). */
 $("print").onclick=()=>{
   update();
 
@@ -886,7 +817,10 @@ $("new").onclick=()=>{
 
   $("payment").value="Cash";
 
-  setRows([]);
+  [...editRows.rows].forEach(r=>{
+    r.querySelectorAll("input").forEach(x=>x.value="");
+  });
+
   update();
   window.scrollTo({top:0,behavior:"smooth"});
 };
